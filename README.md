@@ -383,15 +383,17 @@ Total events sent: 40
 Tenants: 2
 ```
 
-### 5. Verify Events & SSE Stream
+### 5. Verify Events & WebSocket Stream
 
 ```bash
 # Query events
 curl http://localhost:8080/api/v1/events \
   -H "X-API-Key: your-api-key"
 
-# Listen to real-time event stream (SSE)
-curl -N http://localhost:8080/api/v1/stream \
+# Connect to real-time event stream (WebSocket)
+# Use a WebSocket client like wscat:
+# npm install -g wscat
+wscat -c "ws://localhost:8080/ws?tenant_id=your-tenant-id" \
   -H "X-API-Key: your-api-key"
 ```
 
@@ -517,45 +519,61 @@ Content-Type: application/json
 }
 ```
 
-### 5. Server-Sent Events (SSE) Stream
+### 5. WebSocket Stream
 
-**Why SSE instead of WebSocket?**
-- ✅ Unidirectional (server → client) - perfect for event streaming
-- ✅ Simpler protocol, built on HTTP
-- ✅ Auto-reconnection built-in
-- ✅ Works better with proxies/firewalls
+**Why WebSocket instead of SSE?**
+- ✅ Bidirectional (server ↔ client) - enables interactive features
+- ✅ Client can send filters, search queries, acknowledgments in real-time
+- ✅ Single persistent connection for high-frequency updates
+- ✅ Better for modern dashboards with active user interactions
+- ✅ Binary data support for advanced features
 
-**cURL example:**
+**wscat example:**
 ```bash
-curl -N http://localhost:8080/api/v1/stream \
+# Install wscat globally
+npm install -g wscat
+
+# Connect to WebSocket stream
+wscat -c "ws://localhost:8080/ws?tenant_id=your-tenant-id" \
   -H "X-API-Key: your-api-key"
 
-# Output:
-data: {"id":"evt-1","event_type":"user.signup",...}
+# Receive events:
+< {"type":"event","data":{"id":"evt-1","event_type":"user.signup",...}}
+< {"type":"event","data":{"id":"evt-2","event_type":"payment.processed",...}}
 
-data: {"id":"evt-2","event_type":"payment.processed",...}
+# Send filter (client → server):
+> {"action":"filter","event_type":"payment.processed"}
 ```
 
 **JavaScript/Frontend example:**
 ```javascript
-const eventSource = new EventSource(
-  'http://localhost:8080/api/v1/stream',
-  {
-    headers: {
-      'X-API-Key': 'your-api-key'
-    }
-  }
+const ws = new WebSocket(
+  'ws://localhost:8080/ws?tenant_id=your-tenant-id'
 );
 
-eventSource.onmessage = (event) => {
-  const eventData = JSON.parse(event.data);
-  console.log('New event:', eventData);
+ws.onopen = () => {
+  console.log('WebSocket connected');
+  
+  // Send filter to server
+  ws.send(JSON.stringify({
+    action: 'filter',
+    event_type: 'payment.processed'
+  }));
+};
+
+ws.onmessage = (event) => {
+  const data = JSON.parse(event.data);
+  console.log('New event:', data);
   // Update UI with new event
 };
 
-eventSource.onerror = (error) => {
-  console.error('SSE error:', error);
-  // Auto-reconnects by default
+ws.onerror = (error) => {
+  console.error('WebSocket error:', error);
+};
+
+ws.onclose = () => {
+  console.log('WebSocket closed, reconnecting...');
+  // Implement reconnection logic
 };
 ```
 

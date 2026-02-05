@@ -2,7 +2,7 @@
 
 ## 📋 What We Built
 
-A production-ready, multi-tenant event ingestion system with real-time SSE streaming, intelligent webhook delivery, and AI-powered event summarization using Gemini 2.0 Flash.
+A production-ready, multi-tenant event ingestion system with real-time WebSocket streaming, intelligent webhook delivery, and AI-powered event summarization using Gemini 2.0 Flash.
 
 ---
 
@@ -351,7 +351,7 @@ go writeServerEvents(conn)   // Stream events to client
 
 ### Current Capacity (Single Instance)
 - **Events/sec**: ~1,000
-- **SSE connections**: ~10,000 (concurrent clients)
+- **WebSocket connections**: ~10,000 (concurrent clients)
 - **Webhooks/sec**: ~100 (10 workers × 10 RPS each)
 
 ### Horizontal Scaling Strategy
@@ -379,7 +379,7 @@ go writeServerEvents(conn)   // Stream events to client
 
 ### Integration Tests (TODO)
 - Full API flow (tenant → event → webhook)
-- SSE streaming (connect, receive events, reconnect)
+- WebSocket streaming (connect, receive events, reconnect)
 - Database migrations
 - Redis connectivity
 - Mock event generator validation
@@ -436,7 +436,7 @@ docker-compose up
 |----------|-------------|-------------|------------------|
 | POST /events | < 10ms | < 50ms | 500 RPS |
 | GET /events | < 20ms | < 100ms | 200 RPS |
-| SSE /stream | < 5ms | < 20ms | 10,000 conns |
+| WS /ws | < 5ms | < 20ms | 10,000 conns |
 | POST /webhooks | < 50ms | < 200ms | 50 RPS |
 
 ---

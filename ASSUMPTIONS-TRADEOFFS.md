@@ -551,7 +551,7 @@ For MVP and small deployments (<100K events/day), Docker Compose is sufficient. 
 | **Database** | PostgreSQL | Vertical scaling limits | >100M events/day, need distributed writes |
 | **Messaging** | Redis PubSub | No persistence guarantee | Need guaranteed delivery, message replay |
 | **LLM** | Gemini 2.0 Flash | External dependency cost | Volume exceeds 10M events/day (cost becomes high) |
-| **Streaming** | SSE | Unidirectional only | If need bidirectional communication (chat, collab) |
+| **Streaming** | WebSocket | More complex than SSE | If only need unidirectional streaming (SSE simpler) |
 | **Webhook Config** | Per-event metadata | More complex payloads | If clients demand centralized dashboard config |
 | **Webhook Queue** | In-memory worker pool | No persistence | >10M events/day, need guaranteed delivery |
 | **Search** | PostgreSQL FTS | Limited features | >1M events/tenant, need advanced search |
@@ -566,7 +566,7 @@ For MVP and small deployments (<100K events/day), Docker Compose is sufficient. 
 
 ### What Worked Well
 1. **Go's concurrency model** made worker pool trivial to implement
-2. **SSE simplicity** - Removed WebSocket complexity without losing functionality
+2. **WebSocket bidirectionality** - Enables rich interactive dashboard features
 3. **PostgreSQL JSONB** - Flexible metadata without schema migrations
 4. **Gemini 2.0 Flash** - Fast and cheap enough for real-time use
 5. **Per-event webhook config** - More flexible than we initially thought
